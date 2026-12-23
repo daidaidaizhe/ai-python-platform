@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>AI Python 创作台</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <div class="loading-screen" id="loading-screen" aria-live="polite">
+    <div class="loading-mark" aria-hidden="true">
+      <span>PY</span>
+      <i></i>
+    </div>
+    <div class="loading-copy">
+      <p class="eyebrow">LOCAL CLASSROOM EDITION</p>
+      <h1>正在准备 AI Python 创作台</h1>
+      <p id="loading-message">检查课堂配置与本地模型接口…</p>
+      <div class="loading-track"><span id="loading-progress"></span></div>
+      <small>模型、代码和运行结果都留在这台电脑上</small>
+    </div>
+  </div>
+
+  <section class="model-gate" id="model-gate" hidden aria-labelledby="model-gate-title">
+    <header class="gate-topbar">
+      <div class="brand-block dark-logo">
+        <div class="brand-stamp">PY<small>LAB</small></div>
+        <div>
+          <strong>AI Python 创作台</strong>
+          <span>STEP 00 · 每次课堂先确定模型</span>
+        </div>
+      </div>
+      <button class="gate-teacher-button" id="gate-open-teacher" type="button">打开教师模型库</button>
+    </header>
+
+    <main class="gate-main">
+      <div class="gate-intro">
+        <p class="eyebrow">MODEL GATE / BEFORE WORKSPACE</p>
+        <h1 id="model-gate-title">正在准备<br>本地大模型</h1>
+        <p>安装包已经包含课堂模型。平台自动加载成功后即可直接使用；只有加载失败时才显示下面的修复入口。</p>
+      </div>
+
+      <div class="gate-grid">
+        <article class="gate-option compatible-option">
+          <div class="option-index">B</div>
+          <span class="option-kicker">教师已经登记模型时使用这里</span>
+          <h2>加载教师准备的 GGUF</h2>
+          <p>请看右侧“本机 GGUF 模型”，点击模型旁边的“加载此模型”。这里不需要填写地址或模型 ID。</p>
+          <div class="gate-instructions">
+            <span><b>1</b> 在右侧找到 <strong>gemma-4-E4B-it-Q6_K…</strong></span>
+            <span><b>2</b> 点击它旁边的 <strong>加载此模型</strong></span>
+            <span><b>3</b> 等待本地模型加载完成</span>
+          </div>
+          <details class="gate-advanced">
+            <summary>高级：连接另行运行的外部兼容服务</summary>
+            <p>只有教师明确要求使用 LM Studio 等外部服务时才填写。</p>
+            <form id="gate-model-form">
+              <label>外部服务地址
+                <input id="gate-endpoint" type="url" placeholder="例如 http://127.0.0.1:1234/v1">
+              </label>
+              <label>外部模型 ID
+                <input id="gate-remote-model" type="text" placeholder="外部服务中显示的模型 ID">
+              </label>
+              <div class="gate-form-row">
+                <label>上下文长度
+                  <input id="gate-context" type="number" min="512" step="512" value="4096">
+                </label>
+                <label>CPU 线程
+                  <input id="gate-threads" type="number" min="0" value="0">
+                </label>
+              </div>
+              <button class="gate-load-button compatible" type="submit" id="load-compatible-model">
+                <span>连接外部服务并加载</span><b>→</b>
+              </button>
+            </form>
+          </details>
+        </article>
+
+        <aside class="gate-library">
+          <span class="option-kicker">教师模型库</span>
+          <h2>本机 GGUF 模型</h2>
+          <div id="gate-registered-models" class="gate-registered">
+            <p>尚未登记模型文件。</p>
+          </div>
+          <p class="gate-note">平台内置 CPU 推理运行时。教师登记 GGUF 文件后，学生可以在第一屏直接加载。</p>
+          <button class="gate-link-button" id="gate-library-settings" type="button">管理本地模型文件 →</button>
+        </aside>
+      </div>
+
+      <div class="gate-status-line" id="gate-status" role="status">
+        <span></span>
+        <p>选择一种模型配置后才能进入创作台</p>
+      </div>
+    </main>
+  </section>
+
+  <div class="app-shell" id="app-shell" aria-hidden="true">
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="brand-stamp">PY<small>LAB</small></div>
+        <div>
+          <strong>AI Python 创作台</strong>
+          <span>本地课堂版 · 说想法，做程序</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="model-pill" id="model-pill">
+          <span class="status-dot"></span>
+          <span>
+            <small>本地模型</small>
+            <strong id="model-name">正在载入</strong>
+          </span>
+        </div>
+        <button class="text-button" id="switch-model" type="button">切换模型</button>
+        <button class="text-button" id="open-teacher" type="button">
+          <span aria-hidden="true">⚙</span> 教师设置
+        </button>
+        <button class="text-button danger" id="end-session" type="button">结束课堂</button>
+      </div>
+    </header>
+
+    <main class="workbench">
+      <aside class="project-rail">
+        <section class="session-card">
+          <div class="section-label"><span>01</span> 本次课堂</div>
+          <h2>临时作品</h2>
+          <p>代码与对话只在当前课堂保留，结束后自动清除。</p>
+          <div class="session-clock">
+            <span>课堂进行中</span>
+            <strong id="session-clock">00:00</strong>
+          </div>
+        </section>
+
+        <section class="steps-card">
+          <div class="section-label"><span>02</span> 创作进度</div>
+          <ol class="step-list">
+            <li class="active" data-step="goal"><b>1</b><span>说清目标<small>你想做什么</small></span></li>
+            <li data-step="code"><b>2</b><span>生成代码<small>看清改了什么</small></span></li>
+            <li data-step="run"><b>3</b><span>实际运行<small>结果不会说谎</small></span></li>
+            <li data-step="observe"><b>4</b><span>观察修改<small>验证后再说完成</small></span></li>
+          </ol>
+        </section>
+
+        <section class="file-card">
+          <div class="section-label"><span>03</span> 项目文件</div>
+          <div id="file-list" class="file-list">
+            <button class="file-item active" type="button" data-file="main.py">
+              <span class="python-sigil">PY</span>
+              <span><strong>main.py</strong><small id="file-state">尚未生成</small></span>
+            </button>
+          </div>
+        </section>
+      </aside>
+
+      <section class="creation-desk">
+        <div class="desk-header">
+          <div>
+            <p class="eyebrow">WORKSPACE / MAIN.PY</p>
+            <h1 id="workspace-title">把一个想法变成能运行的程序</h1>
+          </div>
+          <div class="desk-actions">
+            <span class="save-state" id="save-state">等待第一条指令</span>
+            <button class="run-button" id="run-button" type="button">
+              <span class="play-icon">▶</span> 运行程序
+            </button>
+          </div>
+        </div>
+
+        <div class="editor-shell">
+          <div class="editor-bar">
+            <div class="file-tab"><span class="python-sigil small">PY</span> main.py</div>
+            <div class="editor-meta"><span id="line-count">0 行</span><span>UTF-8</span><span>Python</span></div>
+          </div>
+          <div class="editor-body">
+            <pre class="line-numbers" id="line-numbers" aria-hidden="true">1</pre>
+            <textarea id="code-editor" aria-label="Python 代码编辑区" spellcheck="false" autocomplete="off" autocapitalize="off"># 用下方的一句话开始
+
+# AI 会把完整代码放在这里。
+# 你可以查看、修改，再点击“运行程序”验证结果。
+</textarea>
+          </div>
+        </div>
+
+        <form class="prompt-dock" id="prompt-form">
+          <div class="prompt-number">→</div>
+          <label for="prompt-input">
+            <span>用自然语言告诉 AI 你要做什么</span>
+            <textarea id="prompt-input" rows="2" placeholder="例如：制作一个成绩统计程序，计算、比较并解释结果…"></textarea>
+          </label>
+          <button id="send-button" type="submit">
+            <span>生成并运行</span>
+            <kbd>Ctrl ↵</kbd>
+          </button>
+        </form>
+      </section>
+
+      <aside class="activity-panel">
+        <div class="activity-header">
+          <div>
+            <p class="eyebrow">OBSERVATION LOG</p>
+            <h2>过程与结果</h2>
+          </div>
+          <button class="icon-button" id="clear-log" type="button" title="清空本次消息">↺</button>
+        </div>
+
+        <div class="activity-feed" id="activity-feed">
+          <article class="intro-note">
+            <span class="note-pin"></span>
+            <strong>先看结果，再决定是否相信</strong>
+            <p>AI 负责写代码，Python 负责真实运行。你可以修改需求、检查输出，也可以直接改代码。</p>
+          </article>
+        </div>
+
+        <section class="result-console">
+          <div class="console-head">
+            <span><i></i> Python 输出</span>
+            <span id="run-status">尚未运行</span>
+          </div>
+          <pre id="run-output">等待执行 main.py…</pre>
+          <div class="console-error" id="run-error" hidden></div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <dialog class="teacher-dialog" id="teacher-dialog">
+    <form method="dialog" class="dialog-shell" id="teacher-form">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">TEACHER CONTROL</p>
+          <h2>本地模型配置</h2>
+          <p>模型由教师提前下载并放在本机；平台不下载具体模型。</p>
+        </div>
+        <button type="button" class="dialog-close" id="close-teacher" aria-label="关闭">×</button>
+      </div>
+
+      <div class="dialog-grid">
+        <section class="config-section">
+          <span class="config-step">A</span>
+          <h3>模型接口</h3>
+          <label>调用方式
+            <select id="provider-select">
+              <option value="llama_cpp">已登记的本地 GGUF 文件</option>
+              <option value="compatible">本机兼容模型服务</option>
+            </select>
+          </label>
+          <div id="compatible-fields">
+            <label>接口地址
+              <input id="endpoint-input" type="url" placeholder="http://127.0.0.1:1234/v1">
+            </label>
+            <label>模型名称
+              <input id="remote-model-input" type="text" placeholder="教师服务中显示的模型 ID">
+            </label>
+          </div>
+          <div class="form-row">
+            <label>上下文长度
+              <input id="context-input" type="number" min="512" step="512">
+            </label>
+            <label>CPU 线程
+              <input id="threads-input" type="number" min="0" placeholder="0 = 自动">
+            </label>
+          </div>
+        </section>
+
+        <section class="config-section">
+          <span class="config-step">B</span>
+          <h3>添加本地模型</h3>
+          <p>查找已下载的 GGUF 文件。添加只登记路径，不复制大文件。</p>
+          <label>搜索文件夹
+            <div class="inline-control">
+              <input id="scan-folder" type="text" placeholder="例如 D:\AI-Models">
+              <button type="button" id="scan-button">搜索模型</button>
+            </div>
+          </label>
+          <div id="scan-results" class="scan-results">
+            <p class="muted">先输入模型所在文件夹并搜索。</p>
+          </div>
+          <div class="registered-models">
+            <h4>已登记模型</h4>
+            <div id="registered-models"><p class="muted">尚未登记模型文件。</p></div>
+          </div>
+        </section>
+      </div>
+
+      <div class="dialog-foot">
+        <p id="teacher-message" role="status"></p>
+        <div>
+          <button type="button" class="secondary-button" id="cancel-teacher">暂不修改</button>
+          <button type="submit" class="primary-button" id="save-teacher">保存模型预设</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

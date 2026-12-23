@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "properties": {
+    "summary": {"type": "string"},
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {"type": "string"},
+          "content": {"type": "string"}
+        },
+        "required": ["path", "content"]
+      }
+    },
+    "runRequested": {"type": "boolean"},
+    "explanation": {"type": "string"}
+  },
+  "required": ["summary", "changes", "runRequested", "explanation"]
+}

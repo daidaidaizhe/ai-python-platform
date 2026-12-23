@@ -1,0 +1,8 @@
+.DS_Store
+/ai-python-studio
+/ui-check.png
+/build/
+/dist/
+/internal/runtimepack/*.zip
+/packaging/bundled/*.gguf
+*.exe
