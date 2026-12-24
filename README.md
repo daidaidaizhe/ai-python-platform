@@ -1,88 +1,50 @@
 # AI Python 创作台
 
-> **说一句想做什么，本地 AI 写 Python，平台实际运行并检查结果。**  
-> 面向大学一年级课堂的 Windows 离线 AI Python 创作环境。
+> **更轻、更灵活的 Windows 本地 AI Python 教学平台。**  
+> 平台只提供创作环境和模型运行能力，具体大模型由教师根据电脑条件独立准备。
+
+## 验证状态
+
+| 版本 | 状态 | 说明 |
+|---|---|---|
+| `v0.2.0` | 当前推荐 | 无内置大模型版，已在 Windows 环境完成验证 |
+| `v0.1.0` | **验证未通过** | 请勿用于课堂，仅供问题追溯 |
 
 ## 下载
 
-[**下载 Windows x64 安装版（内置 Qwen2.5 Coder 1.5B）**](https://github.com/daidaidaizhe/ai-python-platform/releases/latest)
+[**下载当前推荐版本 v0.2.0**](https://github.com/daidaidaizhe/ai-python-platform/releases/latest)
 
-安装后不需要配置 Python、模型路径或 API。学生打开软件，等待本地模型加载完成后即可输入自然语言任务。
+`v0.2.0` 提供约 69 MB 的 `AIPythonStudio-NoBundledModel.exe`：
 
-面向大学一年级 Python 入门课堂的 Windows 校内教学工具。安装包内置 Qwen2.5 Coder 1.5B 模型、llama.cpp CPU 推理运行时和 Python 3.12 运行时。安装后打开软件，平台会自动加载内置模型，学生可以直接用自然语言制作 Python 作品。
+- 不包含具体大模型权重，方便根据不同电脑和任务灵活更换模型。
+- 包含 Python 3.12 运行时。
+- 包含 llama.cpp CPU 推理运行时。
+- 包含教师模型登记、本地 GGUF 加载和兼容服务接口。
+- 不包含“课堂演示模型”和固定演示任务。
 
-## 安装包内容
+## 使用方式
 
-- AI Python 创作台本机软件。
-- Windows Python 3.12 嵌入式运行时。
-- llama.cpp Windows x64 CPU 推理运行时。
-- `qwen2.5-coder-1.5b-instruct-q4_k_m.gguf`。
-- 平台专用的 `aipython_schema.json`。
-- 学生界面、代码编辑、独立进程运行和真实报错修复。
+1. 教师提前把适合本机内存和任务的 GGUF 模型下载到 Windows 电脑。
+2. 打开 `AIPythonStudio-NoBundledModel.exe`。
+3. 在教师模型库中搜索模型所在文件夹，添加并设为默认。
+4. 学生在模型选择页加载教师准备的模型。
+5. 模型成功后进入创作台，用自然语言提出 Python 任务。
+6. 平台生成或修改 `main.py`，在独立 Python 进程中实际运行并显示结果。
 
-安装程序只生成一个 `AI-Python-Platform-Setup.exe`。学生端不再提供“课堂演示模型”和固定的三个演示任务。
-
-## 安装后的使用流程
-
-1. 教师双击 `AI-Python-Platform-Setup.exe`。
-2. 安装程序释放平台、Python、推理运行时和模型，并写入默认模型配置。
-3. 安装程序创建桌面快捷方式并启动平台。
-4. 学生打开平台后自动加载内置 Qwen2.5 Coder 1.5B。
-5. 模型就绪后进入创作台，输入任意自然语言任务。
-6. 模型生成或修改 `main.py`，平台在独立 Python 进程中实际运行。
-7. 失败时读取真实 traceback，最多自动修复一次。
+推荐使用支持对话模板的 instruct 或 coder 类 GGUF 模型。
 
 ## 数据边界
 
-- 模型权重由安装程序释放到 `%LOCALAPPDATA%\AIPythonPlatform\models`。
-- 教师配置位于 `%LOCALAPPDATA%\AIPythonPlatform\config.json`。
-- 模型推理日志位于 `%LOCALAPPDATA%\AIPythonPlatform\logs\llama-server.log`。
 - 学生代码、对话和运行结果只存在于当前课堂会话。
-- 学生结束课堂或关闭软件后，课堂代码、对话和结果被清除。
-- 内置模型和教师配置长期保留。
+- 结束课堂或关闭软件后，课堂内容清除。
+- 教师模型路径、模型文件和平台配置长期保留。
+- 具体模型不随 `v0.2.0` 程序发布。
 
-## 当前边界
+## 开发状态
 
-- 内置模型固定为 Qwen2.5 Coder 1.5B Instruct Q4_K_M，适合小体量 Python 生成；更复杂任务可能受到模型能力限制。
-- 内置 Python 只包含标准库，没有 pandas、绘图库等第三方包。
-- Python 在独立进程中运行并限制课堂目录，但尚未配置 Windows 系统级强沙箱。
-- Windows 安装包在当前 macOS 环境交叉编译；还需在目标机房电脑上完成第一次真实启动与模型推理验收。
+`v0.2.0` 当前发布的是已经验证的 Windows 二进制程序。该版本对应的源码改动尚未同步到仓库 `main` 分支，因此源码构建说明仍对应历史版本。
 
-## 开发与构建
+## 问题追踪
 
-```bash
-go test ./...
-./scripts/build_windows.sh
-```
-
-从源码构建安装包前，需要把官方 GGUF 模型放到：
-
-```text
-packaging/bundled/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf
-```
-
-构建脚本会：
-
-1. 运行全部测试。
-2. 检查 Python、llama.cpp 和内嵌模型的 SHA-256。
-3. 构建 AI Python 创作台。
-4. 构建自解压安装程序。
-5. 把平台本体和 1.12 GB 模型封装为单个 Setup.exe。
-6. 输出安装包校验值。
-
-## 代码结构
-
-```text
-cmd/ai-python-studio      学生平台入口
-cmd/ai-python-setup       Windows 自解压安装程序
-cmd/makeinstaller         把平台和模型封装进 Setup.exe 的构建工具
-internal/installerpayload 自解压格式、封装与安全释放
-internal/config          安装后的默认模型配置
-internal/model           llama.cpp 进程、JSON Schema 和模型调用
-internal/session         课堂临时工作区与清理
-internal/runner          独立 Python 进程和真实输出
-internal/tutor           生成、写文件、运行和修复流程
-internal/runtimepack     内置 Python 与推理运行时释放
-internal/webapp          本机 API、学生界面和课堂状态
-packaging/bundled        内置模型
-```
+- `v0.1.0`：Windows 实机验证未通过。
+- `v0.2.0`：移除内置大模型，改为教师按电脑配置模型，Windows 验证通过。
